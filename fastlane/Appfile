@@ -1,0 +1,5 @@
+app_identifier("com.andres.molkkygo")
+
+# Apple ID, team IDs, and portal auth are all supplied at runtime through the
+# App Store Connect API key (see fastlane/Fastfile + the CI secrets), so nothing
+# personal is committed here.

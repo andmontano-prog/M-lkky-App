@@ -1,0 +1,68 @@
+default_platform(:ios)
+
+APP_IDENTIFIER = "com.andres.molkkygo"
+XCODEPROJ      = "MolkkyApp.xcodeproj"
+SCHEME         = "MolkkyApp"
+PROFILE_NAME   = "match AppStore com.andres.molkkygo"
+
+platform :ios do
+  desc "Build the app and upload a new build to TestFlight"
+  lane :beta do
+    # On CI, create a throwaway keychain so match can import the signing identity.
+    setup_ci if ENV["CI"]
+
+    api_key = app_store_connect_api_key(
+      key_id:      ENV.fetch("ASC_KEY_ID"),
+      issuer_id:   ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_CONTENT"),
+      is_key_content_base64: true
+    )
+
+    # Next build number = one above the highest build already on TestFlight,
+    # so uploads never collide no matter what's committed in the project.
+    next_build = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      initial_build_number: 0
+    ) + 1
+
+    increment_build_number(
+      build_number: next_build,
+      xcodeproj: XCODEPROJ
+    )
+
+    # Pull the App Store distribution cert + provisioning profile (read-only).
+    match(
+      type: "appstore",
+      readonly: true,
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER
+    )
+
+    build_app(
+      project: XCODEPROJ,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      export_options: {
+        signingStyle: "manual",
+        teamID: ENV["APPLE_TEAM_ID"],
+        provisioningProfiles: {
+          APP_IDENTIFIER => PROFILE_NAME
+        }
+      },
+      xcargs: [
+        "CODE_SIGN_STYLE=Manual",
+        "CODE_SIGN_IDENTITY=Apple\\ Distribution",
+        "DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']}",
+        "PROVISIONING_PROFILE_SPECIFIER=#{PROFILE_NAME}"
+      ].join(" ")
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+end

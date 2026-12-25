@@ -1,0 +1,9 @@
+git_url(ENV["MATCH_GIT_URL"])
+storage_mode("git")
+
+type("appstore")
+app_identifier(["com.andres.molkkygo"])
+
+# Certificates + profiles live (encrypted) in a separate private repo pointed to
+# by MATCH_GIT_URL. CI runs `match` in read-only mode; regenerate assets locally
+# with `bundle exec fastlane match appstore`.

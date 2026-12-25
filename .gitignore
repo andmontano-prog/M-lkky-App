@@ -19,3 +19,14 @@ Packages/
 *.moved-aside
 *.hmap
 *.ipa
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+*.app.dSYM.zip
+*.mobileprovision
+*.p8
+*.p12
+Gemfile.lock
