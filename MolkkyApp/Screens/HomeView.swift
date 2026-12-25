@@ -165,27 +165,20 @@ struct SkittleCluster: View {
     }
 }
 
-/// The angled, edge-clipping "Wooden / Bowling" wordmark (Momo Signature 82pt,
-/// each line rotated −14.04°, white) — matches the Figma home header.
+/// The "Wooden Bowling" wordmark — the real hand-lettered Momo Signature artwork
+/// (its jaunty rise-and-fall baseline is baked into the vector), sized oversized so
+/// the W and the g bleed off both edges. It's a vector asset, so it stays razor
+/// crisp at any size and renders identically on every device.
 struct WordmarkHeader: View {
     var body: some View {
-        ZStack {
-            // Oversized + cropped: "Wooden" pushed left (off the left edge),
-            // "Bowling" pushed right (off the right edge), per Figma.
-            Text("Wooden")
-                .rotationEffect(.degrees(-14.04))
-                .offset(x: -44, y: -50)
-            Text("Bowling")
-                .rotationEffect(.degrees(-14.04))
-                .offset(x: 32, y: 20)
-        }
-        .font(.molkkyHeader(82))
-        .foregroundStyle(.white)
-        .lineLimit(1)
-        .fixedSize()                 // let the words overflow (bleed off both edges)
-        .momoScriptReveal(duration: 1.0)   // mask sized to the intrinsic (bleeding) content, so the wipe covers the full wordmark
-        .frame(maxWidth: .infinity)
-        .frame(height: 178)
+        Image("woodenbowling-wordmark")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 470)                 // oversized → bleeds off both side edges
+            .momoScriptReveal(duration: 1.0)   // left-to-right "writing on" wipe
+            .frame(maxWidth: .infinity)
+            .frame(height: 178)
+            .clipped()                         // crop the bleed to the header box
     }
 }
 
