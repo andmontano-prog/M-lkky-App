@@ -71,7 +71,7 @@ struct HomeView: View {
                         resumeGame = nil
                     }
                 )
-                .presentationDetents([.height(340)])
+                .presentationDetents([.height(410)])
             }
             .onAppear(perform: checkForResume)
         }
