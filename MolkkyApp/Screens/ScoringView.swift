@@ -98,17 +98,16 @@ struct ScoringView: View {
 
     private func content(_ controller: GameController) -> some View {
         VStack(spacing: 0) {
-            header(controller)
+            header
             playerList(controller)
-            padArea(controller)
         }
         .screenEntrance()
     }
 
     // MARK: Header
 
-    private func header(_ controller: GameController) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+    private var header: some View {
+        HStack(spacing: 12) {
             Button { showGameMenu = true } label: {
                 Image(systemName: "line.3.horizontal")
                     .foregroundStyle(Palette.cream)
@@ -116,12 +115,7 @@ struct ScoringView: View {
                     .background(Palette.cream.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.cream.opacity(0.14), lineWidth: 1))
             }
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Now throwing · Round \(game.round)").molkkyLabel()
-                Text((controller.current?.name ?? "—").momoTailRoom())
-                    .font(.molkkyHeader(40)).foregroundStyle(Palette.lime)
-                    .lineLimit(1).minimumScaleFactor(0.45)
-            }
+            Text("Round \(game.round)").molkkyLabel()
             Spacer()
             HStack(spacing: 8) {
                 Button { showStandings = true } label: {
@@ -146,7 +140,30 @@ struct ScoringView: View {
 
     // MARK: Players (tap a row to reveal & fix throws)
 
+    /// The bottom panel is a safe-area inset, so rows scroll behind its gradient but
+    /// the last player and "Add a player" can always be scrolled clear of it.
     private func playerList(_ controller: GameController) -> some View {
+        ScrollViewReader { proxy in
+            scoreRows
+                .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel(controller) }
+                .onAppear { reveal(expandedID, with: proxy) }
+                .onChange(of: expandedID) { _, id in reveal(id, with: proxy) }
+                // The points pad is much taller than the button, so re-check when it opens.
+                .onChange(of: armed) { _, isOpen in if isOpen { reveal(controller.current?.persistentModelID, with: proxy) } }
+                .onChange(of: editing) { _, target in reveal(target?.participantID, with: proxy) }
+        }
+    }
+
+    /// Keep the open row out from under the bottom panel.
+    private func reveal(_ id: PersistentIdentifier?, with proxy: ScrollViewProxy) {
+        guard let id else { return }
+        // Next runloop, so the row has its expanded height first.
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(id) }
+        }
+    }
+
+    private var scoreRows: some View {
         ScrollView {
             VStack(spacing: 8) {
                 ForEach(Array(game.orderedParticipants.enumerated()), id: \.element.persistentModelID) { index, participant in
@@ -167,6 +184,7 @@ struct ScoringView: View {
                         },
                         onRename: { renaming = participant }
                     )
+                    .id(participant.persistentModelID)
                 }
                 Button { showAddPlayer = true } label: {
                     HStack(spacing: 8) {
@@ -186,6 +204,41 @@ struct ScoringView: View {
             .padding(.horizontal, 18)
             .padding(.top, 2)
         }
+    }
+
+    // MARK: Bottom panel — the thrower's name pinned above the button / pad
+
+    private let panelFade: CGFloat = 40
+
+    private func bottomPanel(_ controller: GameController) -> some View {
+        VStack(spacing: 0) {
+            // Room for the fade is part of the inset, so a revealed row never sits in it.
+            Color.clear.frame(height: panelFade).allowsHitTesting(false)
+            // While fixing an old throw the pad names that player instead.
+            if editing == nil {
+                ThrowerName(name: controller.current?.name ?? "—", compact: armed)
+            }
+            padArea(controller)
+        }
+        .background(alignment: .top) { panelBackdrop }
+    }
+
+    /// Rows fade out behind the name instead of meeting a hard edge.
+    private var panelBackdrop: some View {
+        VStack(spacing: 0) {
+            LinearGradient(
+                stops: [
+                    .init(color: Palette.forestDeep.opacity(0), location: 0),
+                    .init(color: Palette.forestDeep.opacity(0.8), location: 0.6),
+                    .init(color: Palette.forestDeep, location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: panelFade)
+            Palette.forestDeep
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
     }
 
     // MARK: Pad area — hidden until armed / editing
@@ -238,7 +291,7 @@ struct ScoringView: View {
             let was = e.previous == 0 ? "miss" : "\(e.previous)"
             return AttributedString("Editing \(firstName(p.name)) · throw \(e.index + 1) (was \(was))")
         }
-        return AttributedString("Scoring \(firstName(controller.current?.name ?? ""))")
+        return AttributedString("How many points?")
     }
 
     private func firstName(_ name: String) -> String {
@@ -386,6 +439,32 @@ struct ThrowChip: View {
     }
 }
 
+// MARK: - Thrower name (the script name pinned above the button)
+
+struct ThrowerName: View {
+    let name: String
+    /// Smaller while the points pad is open, to leave room for the board.
+    var compact = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !compact { Text("Now throwing").molkkyLabel() }
+            Text(name.momoTailRoom(centered: true))
+                .font(.molkkyHeader(compact ? 36 : 56)).foregroundStyle(Palette.lime)
+                .lineLimit(1).minimumScaleFactor(0.45)
+                .frame(height: compact ? 50 : 74)   // long names shrink; the panel must not
+                .momoScriptReveal(duration: 0.6, delay: 0)
+                .id(name)   // sign in each new thrower
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
+        .padding(.top, 4)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Now throwing, \(name)")
+    }
+}
+
 // MARK: - Ready panel (the pause between throwers)
 
 struct ReadyPanel: View {
@@ -396,7 +475,7 @@ struct ReadyPanel: View {
             Button(action: onArm) {
                 HStack(spacing: 10) {
                     Image(systemName: "hand.point.up.braille.fill")
-                    Text("Enter \(name)'s throw")
+                    Text("Enter throw")
                 }
                 .font(.suseExtraBold(17))
                 .frame(maxWidth: .infinity).padding(.vertical, 17)
@@ -404,13 +483,13 @@ struct ReadyPanel: View {
                 .background(Palette.lime, in: RoundedRectangle(cornerRadius: 14))
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Enter \(name)'s throw")
             Text("Review the board · tap a player to fix a score")
                 .font(.suseExtraLight(12)).foregroundStyle(Palette.sage)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 12)
+        .padding(.top, 4)
         .padding(.bottom, 8)
-        .background(Palette.forestDeep)
     }
 }
 
@@ -479,8 +558,7 @@ struct ScorePad: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 12)
+        .padding(.top, 4)
         .padding(.bottom, 8)
-        .background(Palette.forestDeep)
     }
 }
