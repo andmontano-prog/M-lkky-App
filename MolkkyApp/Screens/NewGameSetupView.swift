@@ -37,6 +37,7 @@ struct NewGameSetupView: View {
             footer
         }
         .screenEntrance()
+        .macTypingBarRoom()
         .background(MolkkyBackground())
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
