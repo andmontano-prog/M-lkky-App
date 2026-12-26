@@ -92,6 +92,7 @@ struct ManagePlayersView: View {
                 emptyState
             } else {
                 if !selecting { addRow }
+                searchRow
                 if filtered.isEmpty {
                     noResults
                 } else {
@@ -213,6 +214,37 @@ struct ManagePlayersView: View {
         .padding(.bottom, 10)
     }
 
+    // MARK: Search
+
+    private var searchRow: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sage)
+            TextField("", text: $search, prompt: Text("Search the bench").foregroundColor(Palette.sage))
+                .font(.suseSemiBold(14))
+                .foregroundStyle(Palette.cream)
+                .autocorrectionDisabled(true)
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+            if !search.isEmpty {
+                Button { search = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 16)).foregroundStyle(Palette.sage)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.leading, 15).padding(.trailing, 6)
+        .frame(height: 42)
+        .background(Palette.cream.opacity(0.04), in: RoundedRectangle(cornerRadius: 13))
+        .overlay(RoundedRectangle(cornerRadius: 13).stroke(Palette.cream.opacity(0.12), lineWidth: 1))
+        .padding(.horizontal, 22)
+        .padding(.bottom, 10)
+    }
+
     // MARK: List
 
     private func list(stats: [String: LeaderboardStat]) -> some View {
@@ -271,6 +303,7 @@ struct ManagePlayersView: View {
                         .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sage)
                 }
             }
+            .contentShape(Rectangle())   // the whole row is tappable, not just the text
         }
         .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
@@ -377,8 +410,9 @@ struct ManagePlayersView: View {
     }
 
     private var filtered: [Player] {
-        guard !search.isEmpty else { return players }
-        return players.filter { $0.name.localizedCaseInsensitiveContains(search) }
+        let term = search.trimmingCharacters(in: .whitespaces)
+        guard !term.isEmpty else { return players }
+        return players.filter { $0.name.localizedStandardContains(term) }   // ignores case + accents
     }
 
     private var selectedPlayers: [Player] {
@@ -427,7 +461,8 @@ struct ManagePlayersView: View {
 
     private func letter(for name: String) -> String {
         guard let first = name.trimmingCharacters(in: .whitespaces).first else { return "#" }
-        let s = String(first).uppercased()
+        // File accented names under their base letter: Åke → A, Östen → O.
+        let s = String(first).folding(options: .diacriticInsensitive, locale: nil).uppercased()
         return s.range(of: "^[A-Z]$", options: .regularExpression) != nil ? s : "#"
     }
 
@@ -455,6 +490,7 @@ struct ManagePlayersView: View {
             try? context.save()
             draft = ""
             addError = nil
+            search = ""   // so the new player is visible
         }
     }
 
@@ -503,6 +539,8 @@ struct ManagePlayersView: View {
                 survivor.lastPlayedAt = maxLast
             }
             if group.contains(where: { $0.isPinned }) { survivor.isPinned = true }
+            // Keep the survivor's own color; otherwise inherit one from the group.
+            survivor.accentHex = survivor.accentHex ?? group.lazy.compactMap { $0.accentHex }.first
             for other in group where other.persistentModelID != survivor.persistentModelID {
                 context.delete(other)
             }
@@ -568,6 +606,7 @@ private struct RenamePlayerSheet: View {
             } else {
                 Text("Updates their name everywhere — past games and the leaderboard too.")
                     .font(.suseExtraLight(12.5)).foregroundStyle(Palette.sage)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
                 Button { dismiss() } label: {
