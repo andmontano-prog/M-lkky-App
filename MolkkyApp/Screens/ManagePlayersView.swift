@@ -748,7 +748,7 @@ struct PlayerDetailView: View {
         HStack(spacing: 16) {
             InitialsBadge(name: player.name, size: 72, tint: player.accentColor)
             VStack(alignment: .leading, spacing: 4) {
-                Text(player.name)
+                Text(player.name.momoTailRoom())
                     .font(.molkkyHeader(40)).foregroundStyle(Palette.cream)
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Text(lastPlayedText)
