@@ -19,8 +19,9 @@ Heritage lawn-sport aesthetic: deep forest green + electric chartreuse + warm cr
 - Fonts (`.molkkyHeader`, `.suseExtraLight/SemiBold/ExtraBold`): Momo Signature
   (connected cursive — headers) + SUSE (UI). Files in `MolkkyApp/Resources/Fonts/`,
   registered via Info.plist. **Momo is a connected script — never split per-character.**
-- The "Wooden Bowling" home wordmark is real vector artwork:
-  `Assets.xcassets/woodenbowling-wordmark.imageset` (preserve-vector SVG).
+- The home header is a looping Lottie (`Resources/game-names.json`, player: `lottie-spm`)
+  that handwrites six game names. Don't edit the JSON: change `tools/game-names/` and
+  rebuild (steps at the top of its `build.py`). The static wordmark asset is unused.
 - `MomoScriptReveal` (`DesignSystem/Components.swift`) = the "writing-on" header reveal.
 
 ## Architecture
@@ -36,7 +37,7 @@ Heritage lawn-sport aesthetic: deep forest green + electric chartreuse + warm cr
   `participant.name` and `game.winnerName` (see `ManagePlayersView`).
 
 ## Current state (built & on `main`)
-- Home redesign: oversized cropped vector wordmark + animated headers.
+- Home redesign: handwritten game-name header + animated headers.
 - Leaderboard tab (ranked by fewest rounds-to-win, then wins; accuracy/avg/strikes).
 - **Manage Players bench**: A–Z list, search, add, rename (cascading), delete
   (non-destructive to history), multi-select → start game, merge duplicates, pin,

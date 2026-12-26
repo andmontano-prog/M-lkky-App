@@ -23,6 +23,7 @@ struct MolkkyAppMain: App {
                 RootTabView()
                     .tint(Palette.lime)
                     .preferredColorScheme(.dark)
+                    .environment(\.splashFinished, !showSplash)
 
                 if showSplash {
                     SplashView(onFinish: {

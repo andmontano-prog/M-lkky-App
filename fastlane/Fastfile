@@ -55,7 +55,10 @@ platform :ios do
         "CODE_SIGN_STYLE=Manual",
         "CODE_SIGN_IDENTITY=Apple\\ Distribution",
         "DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']}",
-        "PROVISIONING_PROFILE_SPECIFIER=#{PROFILE_NAME}"
+        # Read by the app target only (see its Release settings). Setting
+        # PROVISIONING_PROFILE_SPECIFIER here would also hit the Lottie package,
+        # which can't take a profile. Escaped: the name contains spaces.
+        "APP_PROFILE_SPECIFIER=#{PROFILE_NAME.gsub(' ', '\\ ')}"
       ].join(" ")
     )
 
