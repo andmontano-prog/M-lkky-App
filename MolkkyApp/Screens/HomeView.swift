@@ -82,7 +82,7 @@ struct HomeView: View {
             path.append(.setup(seedNames: []))
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                Text("New Game")
+                Text("New Game".momoTailRoom())
                     .font(.molkkyHeader(44))
                     .foregroundStyle(Palette.forest)
                     .momoScriptReveal()

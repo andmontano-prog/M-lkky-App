@@ -692,7 +692,7 @@ struct ResumePromptView: View {
         VStack(spacing: 6) {
             Image(systemName: "pause.circle")
                 .font(.system(size: 40)).foregroundStyle(Palette.lime).padding(.top, 6)
-            Text("Welcome\nback")
+            Text("Welcome\nback".momoTailRoom(centered: true))
                 .font(.molkkyHeader(42)).foregroundStyle(Palette.lime)
                 .multilineTextAlignment(.center).lineSpacing(-6)
                 .momoScriptReveal()

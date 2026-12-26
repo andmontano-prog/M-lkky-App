@@ -24,8 +24,11 @@ struct SettingsView: View {
                     ScreenTitle(title: "Settings", subtitle: "All on this phone. No account, ever.")
 
                     VStack(spacing: 4) {
-                        Text(playingSince)
+                        Text(playingSince.momoTailRoom(centered: true))
                             .font(.molkkyHeader(56)).foregroundStyle(Palette.lime)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2).minimumScaleFactor(0.6)
+                            .padding(.horizontal, 16)
                             .momoScriptReveal()
                         Text("playing with this app")
                             .font(.suseExtraLight(13)).foregroundStyle(Palette.sage)

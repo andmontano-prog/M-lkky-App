@@ -28,7 +28,7 @@ struct RulesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("How to\nplay")
+                    Text("How to\nplay".momoTailRoom())
                         .font(.molkkyHeader(46))
                         .lineSpacing(8)               // room for the script descenders on "play"
                         .foregroundStyle(Palette.forest)
