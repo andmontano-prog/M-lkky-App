@@ -5,6 +5,8 @@ import SwiftData
 enum GameFlow: Hashable {
     case setup(seedNames: [String])
     case scoring(PersistentIdentifier)
+    case managePlayers
+    case playerDetail(PersistentIdentifier)
 }
 
 struct RootTabView: View {
@@ -32,6 +34,10 @@ extension View {
                 NewGameSetupView(seedNames: seed, path: path)
             case .scoring(let id):
                 ScoringLoader(gameID: id, path: path)
+            case .managePlayers:
+                ManagePlayersView(path: path)
+            case .playerDetail(let id):
+                PlayerDetailLoader(playerID: id, path: path)
             }
         }
     }

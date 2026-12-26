@@ -147,6 +147,10 @@ struct InitialsBadge: View {
     let name: String
     var highlighted: Bool = false
     var size: CGFloat = 40
+    /// Optional per-player accent; nil uses brand lime (unchanged default).
+    var tint: Color? = nil
+
+    private var accent: Color { tint ?? Palette.lime }
 
     private var initials: String {
         let parts = name.split(separator: " ").prefix(2)
@@ -156,10 +160,10 @@ struct InitialsBadge: View {
     var body: some View {
         Text(initials)
             .font(.suseExtraBold(size * 0.36))
-            .foregroundStyle(highlighted ? Palette.forest : Palette.lime)
+            .foregroundStyle(highlighted ? Palette.forest : accent)
             .frame(width: size, height: size)
             .background(
-                Circle().fill(highlighted ? Palette.lime : Palette.lime.opacity(0.16))
+                Circle().fill(highlighted ? Palette.lime : accent.opacity(0.16))
             )
     }
 }

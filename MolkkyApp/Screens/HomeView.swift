@@ -102,7 +102,7 @@ struct HomeView: View {
     }
 
     private var managePlayersTile: some View {
-        NavigationLink(value: GameFlow.setup(seedNames: [])) {
+        NavigationLink(value: GameFlow.managePlayers) {
             HStack(spacing: 14) {
                 Image(systemName: "person.2.fill")
                     .foregroundStyle(Palette.lime)
