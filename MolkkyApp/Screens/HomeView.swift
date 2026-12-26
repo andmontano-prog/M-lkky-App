@@ -71,7 +71,7 @@ struct HomeView: View {
                         resumeGame = nil
                     }
                 )
-                .presentationDetents([.height(340)])
+                .presentationDetents([.height(410)])
             }
             .onAppear(perform: checkForResume)
         }
@@ -82,7 +82,7 @@ struct HomeView: View {
             path.append(.setup(seedNames: []))
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                Text("New Game")
+                Text("New Game".momoTailRoom())
                     .font(.molkkyHeader(44))
                     .foregroundStyle(Palette.forest)
                     .momoScriptReveal()

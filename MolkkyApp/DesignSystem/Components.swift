@@ -37,6 +37,9 @@ struct MomoScriptReveal: ViewModifier {
     var duration: Double = 0.85
     var delay: Double = 0.1
     private let feather: CGFloat = 0.16   // the soft pen tip trailing the reveal edge
+    // Momo's swashes and descenders draw outside the text's layout box, so the mask
+    // has to reach past it or they get sliced off. Doesn't affect layout.
+    private let overhang: CGFloat = 32
     @State private var progress: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -59,6 +62,7 @@ struct MomoScriptReveal: ViewModifier {
                     )
                     .frame(width: geo.size.width, height: geo.size.height)
                 }
+                .padding(-overhang)
             )
             .onAppear {
                 guard !reduceMotion else { progress = revealed; return }
@@ -77,13 +81,23 @@ extension View {
     }
 }
 
+extension String {
+    /// Text clips glyphs at its own width, which shaves the exit stroke off Momo's last
+    /// letter. A no-break space per line gives it room (both ends when centered).
+    func momoTailRoom(centered: Bool = false) -> String {
+        components(separatedBy: "\n")
+            .map { (centered ? "\u{00A0}" : "") + $0 + "\u{00A0}" }
+            .joined(separator: "\n")
+    }
+}
+
 /// Big signature screen title + optional subtitle.
 struct ScreenTitle: View {
     let title: String
     var subtitle: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
+            Text(title.momoTailRoom())
                 .font(.molkkyHeader(52))
                 .lineLimit(1)                  // keep long titles (e.g. Wooden Bowling) on one line
                 .minimumScaleFactor(0.5)       // …shrinking to fit instead of wrapping

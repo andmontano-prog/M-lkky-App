@@ -692,13 +692,15 @@ struct ResumePromptView: View {
         VStack(spacing: 6) {
             Image(systemName: "pause.circle")
                 .font(.system(size: 40)).foregroundStyle(Palette.lime).padding(.top, 6)
-            Text("Welcome\nback")
+            Text("Welcome\nback".momoTailRoom(centered: true))
                 .font(.molkkyHeader(42)).foregroundStyle(Palette.lime)
                 .multilineTextAlignment(.center).lineSpacing(-6)
+                .fixedSize(horizontal: false, vertical: true)   // else the sheet squeezes it to one line
                 .momoScriptReveal()
             Text("You left a game in progress.\n\(leaderText)")
                 .font(.suseExtraLight(14)).foregroundStyle(Palette.sage)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 14)
             PrimaryButton(title: "Continue game", action: onContinue)
             GhostButton(title: "Start over", action: onStartOver)
