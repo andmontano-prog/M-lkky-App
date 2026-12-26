@@ -36,19 +36,22 @@ extension View {
 struct MomoScriptReveal: ViewModifier {
     var duration: Double = 0.85
     var delay: Double = 0.1
+    private let feather: CGFloat = 0.16   // the soft pen tip trailing the reveal edge
     @State private var progress: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // Fully revealed only once the feather has slid off the right edge — otherwise
+    // the trailing letters stay parked under the fade and never become opaque.
+    private var revealed: CGFloat { 1 + feather }
 
     func body(content: Content) -> some View {
         content
             .mask(
                 GeometryReader { geo in
-                    // Feather = the soft pen tip trailing the reveal edge.
-                    let feather: CGFloat = 0.16
                     LinearGradient(
                         stops: [
                             .init(color: .white, location: 0),
-                            .init(color: .white, location: max(progress - feather, 0)),
+                            .init(color: .white, location: min(max(progress - feather, 0), 1)),
                             .init(color: .clear, location: min(max(progress, 0.0001), 1)),
                             .init(color: .clear, location: 1)
                         ],
@@ -58,10 +61,10 @@ struct MomoScriptReveal: ViewModifier {
                 }
             )
             .onAppear {
-                guard !reduceMotion else { progress = 1; return }
+                guard !reduceMotion else { progress = revealed; return }
                 progress = 0
                 withAnimation(.easeInOut(duration: duration).delay(delay)) {
-                    progress = 1
+                    progress = revealed
                 }
             }
     }

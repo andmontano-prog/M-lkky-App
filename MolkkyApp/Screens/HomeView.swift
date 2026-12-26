@@ -171,14 +171,20 @@ struct SkittleCluster: View {
 /// crisp at any size and renders identically on every device.
 struct WordmarkHeader: View {
     var body: some View {
-        Image("woodenbowling-wordmark")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 470)                 // oversized → bleeds off both side edges
-            .momoScriptReveal(duration: 1.0)   // left-to-right "writing on" wipe
+        // The oversized artwork is OVERLAID on a screen-width box so its 470pt
+        // width bleeds visually without widening the column (which would push the
+        // cards and rows off both screen edges). .clipped() crops the bleed.
+        Color.clear
             .frame(maxWidth: .infinity)
             .frame(height: 178)
-            .clipped()                         // crop the bleed to the header box
+            .overlay {
+                Image("woodenbowling-wordmark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 470)                 // oversized visual (overlay → no layout impact)
+                    .momoScriptReveal(duration: 1.0)   // left-to-right "writing on" wipe
+            }
+            .clipped()                                 // crop the bleed to the header box
     }
 }
 
