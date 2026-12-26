@@ -230,6 +230,9 @@ struct ScoringView: View {
         return armed ? 74 : 132
     }
 
+    /// How far the glow reaches above its middle. Fades out over the outer 60pt.
+    private var glowRadius: CGFloat { armed || editing != nil ? glowHeight : 140 }
+
     /// A soft oval glow behind the name and button. Rows stay visible in the corners
     /// beside the name and dissolve toward the middle.
     private var panelBackdrop: some View {
@@ -238,15 +241,16 @@ struct ScoringView: View {
             EllipticalGradient(
                 stops: [
                     .init(color: deep, location: 0),
-                    .init(color: deep, location: 0.7),
-                    .init(color: deep.opacity(0.9), location: 0.83),
-                    .init(color: deep.opacity(0.45), location: 0.92),
-                    .init(color: deep.opacity(0.12), location: 0.97),
-                    .init(color: deep.opacity(0), location: 1)
+                    .init(color: deep, location: 0.57),                 // 80 of 140pt
+                    .init(color: deep.opacity(0.9), location: 0.66),    // 92
+                    .init(color: deep.opacity(0.65), location: 0.74),   // 104
+                    .init(color: deep.opacity(0.35), location: 0.83),   // 116
+                    .init(color: deep.opacity(0.1), location: 0.91),    // 128
+                    .init(color: deep.opacity(0), location: 1)          // 140
                 ],
                 center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5
             )
-            .frame(width: geo.size.width * 1.14, height: glowHeight * 2)
+            .frame(width: geo.size.width * 1.2, height: glowRadius * 2)
             .position(x: geo.size.width / 2, y: glowHeight)
             // Below the oval's middle the panel turns solid, so rows never peek out under
             // the button. The button hides the change.
@@ -474,7 +478,15 @@ struct ThrowerName: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !compact { Text("Now throwing").molkkyLabel() }
+            if !compact {
+                Text("Now throwing").molkkyLabel()
+                    // The glow is still fading here; this keeps row text from showing through.
+                    .background {
+                        Capsule().fill(Palette.forestDeep.opacity(0.9))
+                            .padding(.horizontal, -14).padding(.vertical, -5)
+                            .blur(radius: 7)
+                    }
+            }
             Text(name.momoTailRoom(centered: true))
                 .font(.molkkyHeader(compact ? 36 : 56)).foregroundStyle(Palette.lime)
                 .lineLimit(1).minimumScaleFactor(0.45)
