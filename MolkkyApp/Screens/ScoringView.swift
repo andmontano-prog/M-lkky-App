@@ -372,7 +372,7 @@ struct ScoreRow: View {
 
     private var rowFace: some View {
         HStack(spacing: 12) {
-            InitialsBadge(name: participant.name, highlighted: isCurrent, size: 40)
+            PlayerBadge(name: participant.name, highlighted: isCurrent, size: 40)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 7) {
                     Text(participant.name).font(.suseExtraBold(15)).foregroundStyle(Palette.cream)

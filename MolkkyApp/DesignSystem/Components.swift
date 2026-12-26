@@ -164,7 +164,19 @@ struct InitialsBadge: View {
     /// Optional per-player accent; nil uses brand lime (unchanged default).
     var tint: Color? = nil
 
+    @Environment(\.self) private var environment
+
     private var accent: Color { tint ?? Palette.lime }
+
+    private var luminance: Float {
+        let c = accent.resolve(in: environment)
+        return 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue
+    }
+    /// Dark accents (forest, teal) vanish as a tint on the dark rows, so they're always solid.
+    private var isDark: Bool { luminance < 0.1 }
+    private var isSolid: Bool { highlighted || isDark }
+    /// Letter color on a solid accent: forest on light accents, cream on dark ones.
+    private var onAccent: Color { luminance > 0.3 ? Palette.forest : Palette.cream }
 
     private var initials: String {
         let parts = name.split(separator: " ").prefix(2)
@@ -174,10 +186,11 @@ struct InitialsBadge: View {
     var body: some View {
         Text(initials)
             .font(.suseExtraBold(size * 0.36))
-            .foregroundStyle(highlighted ? Palette.forest : accent)
+            .foregroundStyle(isSolid ? onAccent : accent)
             .frame(width: size, height: size)
             .background(
-                Circle().fill(highlighted ? Palette.lime : accent.opacity(0.16))
+                Circle().fill(isSolid ? accent : accent.opacity(0.16))
+                    .overlay(Circle().stroke(Palette.cream.opacity(isDark ? 0.18 : 0), lineWidth: 1))
             )
     }
 }

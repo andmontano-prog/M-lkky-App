@@ -164,7 +164,7 @@ struct NewGameSetupView: View {
                 ForEach(matches.prefix(5)) { player in
                     Button { add(player.name, lastPlayedAt: player.lastPlayedAt) } label: {
                         HStack(spacing: 12) {
-                            InitialsBadge(name: player.name, size: 34)
+                            PlayerBadge(name: player.name, size: 34)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(player.name).font(.suseSemiBold(15)).foregroundStyle(Palette.ink)
                                 Text(lastPlayedText(player.lastPlayedAt))
@@ -196,7 +196,7 @@ struct NewGameSetupView: View {
                         .font(.molkkyHeader(26))
                         .foregroundStyle(Palette.lime)
                         .frame(width: 26)
-                    InitialsBadge(name: entry.name, size: 38)
+                    PlayerBadge(name: entry.name, size: 38)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(entry.name).font(.suseSemiBold(16)).foregroundStyle(Palette.cream)
                         if let lp = entry.lastPlayedAt {
