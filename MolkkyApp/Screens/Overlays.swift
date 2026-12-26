@@ -456,7 +456,7 @@ struct StandingsSheet: View {
                     .font(.molkkyHeader(38))
                     .foregroundStyle(isLeader ? Palette.forest : Palette.gray)
                     .frame(width: 44, alignment: .center)
-                InitialsBadge(name: standing.name, size: 36)
+                PlayerBadge(name: standing.name, size: 36)
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
                         Text(standing.name).font(.suseExtraBold(15)).foregroundStyle(Palette.ink)
@@ -592,7 +592,7 @@ struct AddPlayerSheet: View {
                     ForEach(suggestions.prefix(6)) { player in
                         Button { add(player.name) } label: {
                             HStack(spacing: 12) {
-                                InitialsBadge(name: player.name, size: 32)
+                                PlayerBadge(name: player.name, size: 32)
                                 Text(player.name).font(.suseSemiBold(14)).foregroundStyle(Palette.ink)
                                 Spacer()
                                 Image(systemName: "plus").foregroundStyle(Palette.forest)

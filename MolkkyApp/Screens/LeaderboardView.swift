@@ -86,7 +86,7 @@ struct LeaderboardRow: View {
                 }
                 .frame(width: 26)
 
-                InitialsBadge(name: stat.name, highlighted: rank == 1, size: 38)
+                PlayerBadge(name: stat.name, highlighted: rank == 1, size: 38)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stat.name)
