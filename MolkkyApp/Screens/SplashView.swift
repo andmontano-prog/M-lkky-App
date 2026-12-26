@@ -1,5 +1,18 @@
 import SwiftUI
 
+/// False while the cold-launch splash covers the app, so entrance animations
+/// underneath can wait until they're visible.
+private struct SplashFinishedKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    var splashFinished: Bool {
+        get { self[SplashFinishedKey.self] }
+        set { self[SplashFinishedKey.self] = newValue }
+    }
+}
+
 /// Cold-launch splash: the baton mascot swooshes in from the lower-left,
 /// settles, its motion lines trail behind, and its eyes pop open — then it
 /// hands off to Home. Timings/easings are ported 1:1 from the Figma Smart

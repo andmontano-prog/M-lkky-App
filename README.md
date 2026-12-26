@@ -12,6 +12,7 @@ no network. Everything lives on the device.
 
 - Xcode 16+ (project format uses synchronized file groups, `objectVersion = 77`)
 - iOS 17+ (SwiftUI + SwiftData)
+- [Lottie](https://github.com/airbnb/lottie-spm) 4.6.1 for the home header — Xcode fetches it on first open
 
 ## Run it
 
