@@ -118,7 +118,7 @@ struct ScoringView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text("Now throwing · Round \(game.round)").molkkyLabel()
-                Text(controller.current?.name ?? "—")
+                Text((controller.current?.name ?? "—").momoTailRoom())
                     .font(.molkkyHeader(40)).foregroundStyle(Palette.lime)
                     .lineLimit(1).minimumScaleFactor(0.45)
             }

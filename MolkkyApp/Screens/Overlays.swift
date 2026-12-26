@@ -140,7 +140,7 @@ struct WinOverlay: View {
                 Text("Game · Set · Match")
                     .font(.suseExtraBold(13)).tracking(3)
                     .foregroundStyle(Palette.forest)
-                Text(name)
+                Text(name.momoTailRoom(centered: true))
                     .font(.molkkyHeader(72))
                     .foregroundStyle(Palette.forest)
                     .multilineTextAlignment(.center)
@@ -204,8 +204,8 @@ struct StrikeOutOverlay: View {
                     .scaleEffect(shown ? 1 : 0.4)
                     .opacity(shown ? 1 : 0)
                 VStack(spacing: -4) {
-                    Text("Sorry!").foregroundColor(Palette.cream)
-                    (Text(name).foregroundColor(Palette.danger) + Text(" is out!").foregroundColor(Palette.cream))
+                    Text("Sorry!".momoTailRoom(centered: true)).foregroundColor(Palette.cream)
+                    (Text("\u{00A0}" + name).foregroundColor(Palette.danger) + Text(" is out!".momoTailRoom()).foregroundColor(Palette.cream))
                 }
                 .font(.molkkyHeader(38))
                 .multilineTextAlignment(.center)
@@ -304,7 +304,7 @@ struct RulesSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Capsule().fill(Color(hex: 0xCFCDC2)).frame(width: 40, height: 5)
                 .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 14)
-            Text("Game rules").font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
+            Text("Game rules".momoTailRoom()).font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
             Text("Tweak the house rules — just for this game.")
                 .font(.suseExtraLight(13)).foregroundStyle(Palette.inkSoft)
                 .padding(.bottom, 8)
@@ -423,7 +423,7 @@ struct StandingsSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Capsule().fill(Color(hex: 0xCFCDC2)).frame(width: 40, height: 5)
                 .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 12)
-            Text("Standings").font(.molkkyHeader(38)).foregroundStyle(Palette.forest)
+            Text("Standings".momoTailRoom()).font(.molkkyHeader(38)).foregroundStyle(Palette.forest)
             Text("Round \(game.round) · here's where we are.")
                 .font(.suseExtraLight(13)).foregroundStyle(Palette.inkSoft)
                 .padding(.bottom, 8)
@@ -507,7 +507,7 @@ struct GameMenuSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             Capsule().fill(Color(hex: 0xCFCDC2)).frame(width: 40, height: 5)
                 .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 10)
-            Text("Game menu").font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
+            Text("Game menu".momoTailRoom()).font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
             Text("Round \(round) in progress.").font(.suseExtraLight(13)).foregroundStyle(Palette.inkSoft)
                 .padding(.bottom, 8)
 
@@ -567,7 +567,7 @@ struct AddPlayerSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Capsule().fill(Color(hex: 0xCFCDC2)).frame(width: 40, height: 5)
                 .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 6)
-            Text("Add a player").font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
+            Text("Add a player".momoTailRoom()).font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
             Text("They join at the end of the throw order.").font(.suseExtraLight(13)).foregroundStyle(Palette.inkSoft)
 
             HStack(spacing: 9) {
@@ -638,7 +638,7 @@ struct RenameSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Capsule().fill(Color(hex: 0xCFCDC2)).frame(width: 40, height: 5)
                 .frame(maxWidth: .infinity).padding(.top, 8).padding(.bottom, 6)
-            Text("Rename player").font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
+            Text("Rename player".momoTailRoom()).font(.molkkyHeader(36)).foregroundStyle(Palette.forest)
             Text("Fix a typo or swap in a nickname — scores stay put.")
                 .font(.suseExtraLight(13)).foregroundStyle(Palette.inkSoft)
             HStack(spacing: 9) {
