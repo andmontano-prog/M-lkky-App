@@ -199,3 +199,30 @@ struct RunMeter: View {
         .frame(height: 9)
     }
 }
+
+// MARK: - Running on a Mac
+
+/// When the iPhone app runs in a Mac window there's no on-screen keyboard, but the
+/// system still lays its typing bar over the bottom of the window while a text field
+/// is focused, without reporting it as a safe area. Reserve that strip ourselves so
+/// the last row and the main button stay reachable. Does nothing on iPhone.
+struct MacTypingBarRoom: ViewModifier {
+    private static let isOnMac = ProcessInfo.processInfo.isiOSAppOnMac
+    private let barHeight: CGFloat = 48
+    @State private var typing = false
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.bottom, typing ? barHeight : 0)
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in
+                if Self.isOnMac { typing = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in
+                typing = false
+            }
+    }
+}
+
+extension View {
+    func macTypingBarRoom() -> some View { modifier(MacTypingBarRoom()) }
+}

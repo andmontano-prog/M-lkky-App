@@ -101,6 +101,7 @@ struct ManagePlayersView: View {
 
             if selecting { selectionBar }
         }
+        .macTypingBarRoom()
         .background(MolkkyBackground())
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
@@ -232,6 +233,7 @@ struct ManagePlayersView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .contentMargins(.bottom, 24, for: .scrollContent)   // last row clears the bottom edge
         .scrollDismissesKeyboard(.immediately)
     }
 
