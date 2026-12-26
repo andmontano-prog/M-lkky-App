@@ -208,7 +208,7 @@ struct ScoringView: View {
 
     // MARK: Bottom panel — the thrower's name pinned above the button / pad
 
-    private let panelFade: CGFloat = 40
+    private let panelFade: CGFloat = 22
 
     private func bottomPanel(_ controller: GameController) -> some View {
         VStack(spacing: 0) {
@@ -223,19 +223,39 @@ struct ScoringView: View {
         .background(alignment: .top) { panelBackdrop }
     }
 
-    /// Rows fade out behind the name instead of meeting a hard edge.
+    /// Distance from the panel's top to the middle of its glow: behind the button, or
+    /// higher up when the pad is open so the keys sit on solid ground.
+    private var glowHeight: CGFloat {
+        if editing != nil { return 44 }
+        return armed ? 74 : 132
+    }
+
+    /// A soft oval glow behind the name and button. Rows stay visible in the corners
+    /// beside the name and dissolve toward the middle.
     private var panelBackdrop: some View {
-        VStack(spacing: 0) {
-            LinearGradient(
+        let deep = Palette.forestDeep
+        return GeometryReader { geo in
+            EllipticalGradient(
                 stops: [
-                    .init(color: Palette.forestDeep.opacity(0), location: 0),
-                    .init(color: Palette.forestDeep.opacity(0.8), location: 0.6),
-                    .init(color: Palette.forestDeep, location: 1)
+                    .init(color: deep, location: 0),
+                    .init(color: deep, location: 0.7),
+                    .init(color: deep.opacity(0.9), location: 0.83),
+                    .init(color: deep.opacity(0.45), location: 0.92),
+                    .init(color: deep.opacity(0.12), location: 0.97),
+                    .init(color: deep.opacity(0), location: 1)
                 ],
-                startPoint: .top, endPoint: .bottom
+                center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5
             )
-            .frame(height: panelFade)
-            Palette.forestDeep
+            .frame(width: geo.size.width * 1.14, height: glowHeight * 2)
+            .position(x: geo.size.width / 2, y: glowHeight)
+            // Below the oval's middle the panel turns solid, so rows never peek out under
+            // the button. The button hides the change.
+            VStack(spacing: 0) {
+                LinearGradient(colors: [deep.opacity(0), deep], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 30)
+                deep
+            }
+            .padding(.top, glowHeight - 10)
         }
         .ignoresSafeArea(edges: .bottom)
         .allowsHitTesting(false)
@@ -446,6 +466,12 @@ struct ThrowerName: View {
     /// Smaller while the points pad is open, to leave room for the board.
     var compact = false
 
+    /// Names like "cecy" leave empty space where tall letters would go, so they can sit
+    /// closer to the label than "Bobby" without the panel changing height.
+    private var hasTallLetters: Bool {
+        name.contains { !"acegijmnopqrsuvwxyz -.'".contains($0) }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if !compact { Text("Now throwing").molkkyLabel() }
@@ -453,6 +479,9 @@ struct ThrowerName: View {
                 .font(.molkkyHeader(compact ? 36 : 56)).foregroundStyle(Palette.lime)
                 .lineLimit(1).minimumScaleFactor(0.45)
                 .frame(height: compact ? 50 : 74)   // long names shrink; the panel must not
+                .offset(y: compact || hasTallLetters ? 0 : -8)
+                .padding(.top, compact ? 0 : -6)    // tuck up under the label
+                .padding(.bottom, compact ? 0 : 4)  // keep descenders off the button
                 .momoScriptReveal(duration: 0.6, delay: 0)
                 .id(name)   // sign in each new thrower
         }
